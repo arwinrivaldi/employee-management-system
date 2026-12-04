@@ -62,7 +62,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get(
             '/attendance-qr/active/{locationId}',
             [AttendanceQrCodeController::class, 'active']
-        );
+        )->whereNumber('locationId');
     });
 
     // Dynamic QR Code - Karyawan yang sudah Login
