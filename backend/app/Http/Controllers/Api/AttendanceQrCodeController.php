@@ -4,20 +4,22 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceQrCode;
-use App\Models\WorkLocation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use League\Uri\Contracts\AuthorityInterface;
-use PhpParser\Node\AttributeGroup;
 
 class AttendanceQrCodeController extends Controller
 {
-    // Generate Dynamic QR Code
-    // Hanya Admin dan HR boleh melihat QR
-
-    public function generate(Request $request)
+    /**
+     * Generate Dynamic QR Code untuk satu lokasi kerja.
+     * Hanya Super Admin, Admin, dan HR (lihat routes/api.php).
+     *
+     * - Raw token hanya dikirim sekali di response ini (FR-QR-03).
+     * - Database hanya menyimpan hash SHA-256.
+     * - QR berlaku AttendanceQrCode::TTL_SECONDS detik dari waktu server (FR-QR-02).
+     * - QR aktif sebelumnya di lokasi yang sama dinonaktifkan (FR-QR-04).
+     */
+    public function generate(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'work_location_id' => [
@@ -29,35 +31,28 @@ class AttendanceQrCodeController extends Controller
 
         $rawToken = bin2hex(random_bytes(32));
 
-        $startTime = now();
-        $expiryTime = $startTime->copy()->addSeconds(60);
+        // Dibulatkan ke detik agar nilai di response sama persis dengan
+        // nilai yang tersimpan di kolom timestamp.
+        $validFrom = now()->startOfSecond();
+        $expiresAt = $validFrom->copy()->addSeconds(AttendanceQrCode::TTL_SECONDS);
 
-        $qrCode = DB::transaction(function () use (
-            $validated,
-            $rawToken,
-            $startTime,
-            $expiryTime
-        ) {
-            // Nonaktifkan QR sebelumnya pada lokasi yang sama
-            AttendanceQrCode::where(
-                'work_location_id',
-                $validated['work_location_id']
-            )
+        $qrCode = DB::transaction(function () use ($validated, $rawToken, $validFrom, $expiresAt, $request) {
+            // Kunci lalu nonaktifkan QR aktif sebelumnya pada lokasi yang sama.
+            AttendanceQrCode::where('work_location_id', $validated['work_location_id'])
                 ->where('is_active', true)
                 ->lockForUpdate()
-                ->get()
-                ->each(function ($qr) {
-                    $qr->update(['is_active' => false]);
-                });
+                ->update(['is_active' => false]);
 
-            return AttendanceQrCode::create([
-                'work_location_id' => $validated['work_location_id'],
-                'token' => hash('sha256', $rawToken),
-                'valid_from' => $startTime,
-                'expires_at' => $expiryTime,
-                'is_active' => true,
-                'created_by' => auth()->id(),
-            ]);
+            $qrCode = new AttendanceQrCode();
+            $qrCode->work_location_id = $validated['work_location_id'];
+            $qrCode->token = AttendanceQrCode::hashToken($rawToken);
+            $qrCode->valid_from = $validFrom;
+            $qrCode->expires_at = $expiresAt;
+            $qrCode->is_active = true;
+            $qrCode->created_by = $request->user()?->id;
+            $qrCode->save();
+
+            return $qrCode->refresh();
         });
 
         return response()->json([
@@ -69,33 +64,27 @@ class AttendanceQrCodeController extends Controller
                 'qr_token' => $rawToken,
                 'valid_from' => $qrCode->valid_from?->toISOString(),
                 'expires_at' => $qrCode->expires_at?->toISOString(),
-                'expires_in' => 80,
+                'expires_in' => AttendanceQrCode::TTL_SECONDS,
             ],
         ], 201);
     }
 
     /**
-     * Melihat status QR aktif pada lokasi tertentu.
-     * Token asli tidak bisa ditampilkan kembali karena hanya hash
-     * yang disimpan di database.
+     * Metadata QR aktif pada lokasi tertentu.
+     * Raw token tidak bisa ditampilkan lagi karena hanya hash yang disimpan.
      */
-    public function active($locationId)
+    public function active(int $locationId): JsonResponse
     {
-        $qrCode = AttendanceQrCode::where(
-            'work_location_id',
-            $locationId
-        )
-            ->where('is_active', true)
-            ->where('expires_at', '>', now())
+        $qrCode = AttendanceQrCode::where('work_location_id', $locationId)
+            ->currentlyValid()
             ->latest('id')
             ->first();
 
-        if (!$qrCode || !$qrCode->isValid()) {
+        if (!$qrCode) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tidak ada QR Code aktif untuk lokasi saat ini.'
-
-            ], 400);
+                'message' => 'Tidak ada QR Code aktif untuk lokasi ini.',
+            ], 404);
         }
 
         return response()->json([
@@ -103,56 +92,72 @@ class AttendanceQrCodeController extends Controller
             'data' => [
                 'id' => $qrCode->id,
                 'work_location_id' => $qrCode->work_location_id,
-                'valid_from' => $qrCode->valid_from,
-                'expires_at' => $qrCode->expires_at,
+                'valid_from' => $qrCode->valid_from?->toISOString(),
+                'expires_at' => $qrCode->expires_at?->toISOString(),
+                'expires_in' => $qrCode->secondsRemaining(),
                 'is_active' => $qrCode->is_active,
+                'created_by' => $qrCode->created_by,
             ],
         ]);
     }
 
-    // Validasi Token hasil scan karyawan
-    public function validateQr(Request $request)
+    /**
+     * Validasi token hasil scan karyawan (FR-QR-05, BR-06: waktu server).
+     *
+     * - Token tidak dikenal / nonaktif / belum berlaku -> 422
+     * - Token lewat masa berlaku -> 410
+     */
+    public function validateQr(Request $request): JsonResponse
     {
-
         $validated = $request->validate([
             'qr_token' => ['required', 'string', 'size:64'],
         ]);
 
-        $tokenHash = hash('sha256', $validated['qr_token']);
+        $now = now();
 
         $qrCode = AttendanceQrCode::with('workLocation')
-            ->where('token', $tokenHash)
-            ->where('is_active', true)
+            ->where('token', AttendanceQrCode::hashToken($validated['qr_token']))
             ->first();
 
-        if (!$qrCode || !$qrCode->isValid()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'QR Code tidak valid atau sudah kadaluarsa.',
-            ], 422);
+        if (!$qrCode) {
+            return $this->reject('QR Code tidak valid.', 422);
         }
 
-        if (!$qrCode->isValid()) {
-            if ($qrCode->expires_at && now()->greaterThanOrEqualTo($qrCode->expires_at)) {
+        if ($qrCode->isExpired($now)) {
+            if ($qrCode->is_active) {
                 $qrCode->update(['is_active' => false]);
             }
 
-            return response()->json([
-                'success' => false,
-                'message' => 'QR Code sudah kadaluarsa, Silahkan generate QR baru.',
-            ], 410);
+            return $this->reject('QR Code sudah kedaluwarsa, silakan scan QR terbaru.', 410);
+        }
+
+        if (!$qrCode->is_active) {
+            return $this->reject('QR Code sudah tidak aktif, silakan scan QR terbaru.', 422);
+        }
+
+        if ($qrCode->isNotYetValid($now)) {
+            return $this->reject('QR Code belum berlaku.', 422);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'QR Code Berhasil divalidasi.',
+            'message' => 'QR Code berhasil divalidasi.',
             'data' => [
                 'qr_id' => $qrCode->id,
                 'work_location_id' => $qrCode->work_location_id,
-                'work_location' => $qrCode->workLocation->name,
-                'valid_from' => $qrCode->valid_from,
-                'expires_at' => $qrCode->expires_at,
+                'work_location' => $qrCode->workLocation?->name,
+                'valid_from' => $qrCode->valid_from?->toISOString(),
+                'expires_at' => $qrCode->expires_at?->toISOString(),
+                'expires_in' => $qrCode->secondsRemaining($now),
             ],
         ]);
+    }
+
+    private function reject(string $message, int $status): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => $message,
+        ], $status);
     }
 }

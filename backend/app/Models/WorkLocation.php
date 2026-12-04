@@ -34,10 +34,6 @@ class WorkLocation extends Model
 
     public function attendanceQrCodes(): HasMany
     {
-        return $this->hasMany(
-            Attendance::class,
-            WorkLocation::class,
-            'work_location_id'
-        );
+        return $this->hasMany(AttendanceQrCode::class, 'work_location_id');
     }
 }
