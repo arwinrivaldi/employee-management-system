@@ -1,0 +1,947 @@
+/* ===================================
+   EMS GLOBAL STYLE
+=================================== */
+
+:root {
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  color: #1e293b;
+  background: #f5f7fb;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: #f5f7fb;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+/* ===================================
+   APPLICATION LAYOUT
+=================================== */
+
+.ems-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+/* ===================================
+   SIDEBAR
+=================================== */
+
+.ems-sidebar {
+  width: 260px;
+  min-width: 260px;
+  min-height: 100vh;
+
+  background: #172554;
+  color: white;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 22px 16px;
+
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 1000;
+}
+
+.ems-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px 30px;
+}
+
+.ems-brand-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 11px;
+
+  background: #2563eb;
+
+  display: grid;
+  place-items: center;
+
+  font-size: 22px;
+}
+
+.ems-brand h5 {
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.ems-brand small {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.ems-sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.ems-menu-label {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 0 12px;
+  margin-bottom: 12px;
+  margin-top: 15px;
+}
+
+.ems-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 12px 13px;
+  margin-bottom: 5px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #cbd5e1;
+
+  text-align: left;
+  font-size: 12px;
+
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.ems-menu-item i {
+  font-size: 17px;
+}
+
+.ems-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.ems-menu-item.active {
+  background: #2563eb;
+  color: white;
+}
+
+.ems-submenu {
+  margin: 5px 0 12px 18px;
+  padding-left: 13px;
+
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.ems-submenu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px;
+
+  color: #cbd5e1;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.ems-submenu a:hover,
+.ems-submenu a.active {
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ems-sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 17px 5px 5px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ems-sidebar-footer strong,
+.ems-user-info strong {
+  display: block;
+  font-size: 12px;
+}
+
+.ems-sidebar-footer small,
+.ems-user-info small {
+  display: block;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.ems-avatar {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+
+  border-radius: 50%;
+
+  display: grid;
+  place-items: center;
+
+  background: #dbeafe;
+  color: #1d4ed8;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ===================================
+   MAIN CONTENT
+=================================== */
+
+.ems-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.ems-topbar {
+  min-height: 80px;
+
+  padding: 15px 30px;
+
+  background: white;
+  border-bottom: 1px solid #e8edf4;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ems-topbar h5 {
+  color: #172554;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.ems-topbar small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.ems-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.ems-notification {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.ems-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ems-page-content {
+  flex: 1;
+  padding: 28px 30px;
+}
+
+.ems-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 17px 30px;
+
+  background: white;
+  border-top: 1px solid #e8edf4;
+
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* ===================================
+   LOGIN
+=================================== */
+
+.ems-login-page {
+  min-height: 100vh;
+
+  display: grid;
+  place-items: center;
+
+  padding: 20px;
+
+  background: linear-gradient(135deg, #172554, #2563eb);
+}
+
+.ems-login-card {
+  width: 100%;
+  max-width: 420px;
+
+  padding: 38px;
+
+  background: white;
+  border-radius: 16px;
+
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+}
+
+.ems-login-logo {
+  width: 60px;
+  height: 60px;
+
+  margin: 0 auto 20px;
+
+  display: grid;
+  place-items: center;
+
+  background: #dbeafe;
+  color: #2563eb;
+
+  border-radius: 15px;
+  font-size: 28px;
+}
+
+.ems-login-card h3 {
+  text-align: center;
+  font-size: 23px;
+  font-weight: 700;
+  color: #172554;
+}
+
+.ems-login-card > p {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+  margin-bottom: 30px;
+}
+
+.ems-login-card .form-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ems-input-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  border: 1px solid #e2e8f0;
+  padding: 0 12px;
+  border-radius: 8px;
+}
+
+.ems-input-group > i {
+  color: #94a3b8;
+}
+
+.ems-input-group input {
+  border: none;
+  box-shadow: none !important;
+  font-size: 12px;
+  padding: 12px 0;
+}
+
+.ems-input-group button {
+  border: none;
+  background: transparent;
+  color: #64748b;
+}
+
+.ems-login-footer {
+  margin-top: 25px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+/* ===================================
+   MOBILE
+=================================== */
+
+.ems-mobile-toggle {
+  display: none;
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  color: #172554;
+}
+
+.ems-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .ems-sidebar {
+    position: fixed;
+    left: -280px;
+    top: 0;
+
+    width: 260px;
+    min-width: 260px;
+    height: 100vh;
+
+    transition: left 0.25s ease;
+  }
+
+  .ems-sidebar.mobile-open {
+    left: 0;
+  }
+
+  .ems-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 999;
+  }
+
+  .ems-mobile-toggle {
+    display: block;
+  }
+
+  .ems-topbar {
+    padding: 15px;
+  }
+
+  .ems-topbar h5 {
+    font-size: 13px;
+  }
+
+  .ems-page-content {
+    padding: 18px 15px;
+  }
+
+  .ems-footer {
+    padding: 15px;
+    flex-direction: column;
+  }
+
+  .ems-user-info {
+    display: none;
+  }
+
+  .ems-login-card {
+    padding: 25px;
+  }
+}
+
+/* ===================================
+   APPROVAL MODAL
+=================================== */
+
+.ems-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  background: rgba(15, 23, 42, 0.55);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+}
+
+.ems-modal-card {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+
+  background: white;
+  border-radius: 14px;
+  padding: 25px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 576px) {
+  .ems-modal-card {
+    padding: 18px;
+  }
+}
+
+/* ===================================
+   EMS ATTENDANCE REPORT
+=================================== */
+
+.ems-report {
+  width: 100%;
+}
+
+.ems-report .card {
+  border-radius: 12px;
+}
+
+.ems-report .card-body {
+  min-width: 0;
+}
+
+.ems-report .report-statistics .card {
+  transition: transform 0.2s ease;
+}
+
+.ems-report .report-statistics .card:hover {
+  transform: translateY(-3px);
+}
+
+.ems-report .report-statistics h3 {
+  font-size: 27px;
+}
+
+.ems-report .form-control,
+.ems-report .form-select {
+  min-height: 36px;
+  border-color: #e2e8f0;
+  border-radius: 7px;
+}
+
+.ems-report .form-control:focus,
+.ems-report .form-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.12);
+}
+
+.ems-report .table {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ems-report .table th {
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 14px 12px;
+}
+
+.ems-report .table td {
+  padding: 14px 12px;
+  color: #475569;
+}
+
+.ems-report .table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.ems-report .badge {
+  padding: 7px 10px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.report-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 260px;
+  padding: 8px 12px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  color: #94a3b8;
+}
+
+.report-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 12px;
+  background: transparent;
+  color: #334155;
+}
+
+.report-search input::placeholder {
+  color: #94a3b8;
+}
+
+/* PRINT / PDF */
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  body {
+    background: white !important;
+    min-width: 0 !important;
+  }
+
+  .ems-sidebar,
+  .ems-topbar,
+  .ems-footer,
+  .ems-mobile-toggle,
+  .ems-overlay,
+  .report-actions,
+  .report-filters,
+  .report-search,
+  .report-table button {
+    display: none !important;
+  }
+
+  .ems-layout,
+  .ems-main,
+  .ems-page-content {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .ems-report {
+    width: 100% !important;
+  }
+
+  .ems-report .card {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+    break-inside: avoid;
+  }
+
+  .ems-report .report-statistics {
+    display: flex !important;
+  }
+
+  .ems-report .report-statistics .col-md-4,
+  .ems-report .report-statistics .col-xl {
+    flex: 1 !important;
+    width: 20% !important;
+  }
+
+  .ems-report .table {
+    font-size: 10px !important;
+  }
+
+  .ems-report .table th,
+  .ems-report .table td {
+    padding: 8px !important;
+  }
+
+  .ems-report .table-responsive {
+    overflow: visible !important;
+  }
+
+  .ems-report .table {
+    white-space: normal !important;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .ems-report .report-search {
+    width: 100%;
+  }
+
+  .ems-report .report-actions {
+    width: 100%;
+  }
+
+  .ems-report .report-actions button {
+    flex: 1;
+  }
+
+  .ems-report .report-statistics h3 {
+    font-size: 22px;
+  }
+}
+
+/* ===================================
+   EMS SYSTEM SETTINGS
+=================================== */
+
+.ems-settings {
+  width: 100%;
+}
+
+.ems-settings .card {
+  border-radius: 12px;
+}
+
+.ems-settings-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ems-settings-tab {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 13px 12px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #64748b;
+
+  font-size: 12px;
+  text-align: left;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ems-settings-tab i {
+  font-size: 17px;
+}
+
+.ems-settings-tab:hover {
+  background: #f1f5f9;
+  color: #2563eb;
+}
+
+.ems-settings-tab.active {
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.ems-settings-heading {
+  margin-bottom: 25px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.ems-settings-heading h5 {
+  font-weight: 700;
+  color: #172554;
+  margin-bottom: 6px;
+}
+
+.ems-settings-heading p {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.ems-company-logo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.ems-company-logo-icon {
+  width: 65px;
+  height: 65px;
+  border-radius: 12px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+.ems-settings .form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 7px;
+}
+
+.ems-settings .form-control,
+.ems-settings .form-select {
+  min-height: 40px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.ems-settings textarea.form-control {
+  min-height: auto;
+}
+
+.ems-settings .form-control:focus,
+.ems-settings .form-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.12);
+}
+
+.ems-settings .input-group-text {
+  font-size: 11px;
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.ems-days-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.ems-day-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 10px 13px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  color: #64748b;
+  font-size: 11px;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ems-day-option.selected {
+  color: #2563eb;
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.ems-day-option input {
+  accent-color: #2563eb;
+}
+
+.ems-setting-switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+
+  padding: 16px 0;
+
+  border-bottom: 1px solid #edf0f4;
+}
+
+.ems-setting-switch strong {
+  color: #334155;
+  font-size: 12px;
+}
+
+.ems-setting-switch small {
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.ems-setting-switch .form-check-input {
+  width: 38px;
+  height: 20px;
+  min-width: 38px;
+  cursor: pointer;
+}
+
+.ems-setting-switch .form-check-input:checked {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+
+.ems-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+
+  border-top: 1px solid #e9edf3;
+}
+
+.ems-settings-actions button {
+  font-size: 12px;
+  padding: 10px 17px;
+}
+
+.ems-settings .table {
+  font-size: 12px;
+}
+
+.ems-settings .table th {
+  font-size: 11px;
+  color: #475569;
+  padding: 13px;
+}
+
+.ems-settings .table td {
+  padding: 13px;
+}
+
+@media (max-width: 768px) {
+  .ems-settings .card-body {
+    padding: 18px !important;
+  }
+
+  .ems-settings-menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ems-settings-tab {
+    font-size: 10px;
+    gap: 7px;
+    padding: 11px 8px;
+  }
+
+  .ems-settings-tab i {
+    font-size: 15px;
+  }
+
+  .ems-settings-actions {
+    flex-direction: column-reverse;
+  }
+
+  .ems-settings-actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .ems-settings-menu {
+    grid-template-columns: 1fr;
+  }
+}
